@@ -1,0 +1,212 @@
+/* 模组自有样式（加载顺序在 components.css 等引擎样式之后，可直接覆盖）
+ *
+ * 只放**排版**覆盖，不是玩法数值；改完要重跑 python tools/build_mobile.py。
+ */
+
+/* 侧边栏位置：引擎默认放在右侧（right:55px），会压住树第 2 行的 Rep / IC 节点；
+   树只往右长，左侧列始终空着，所以整体挪到左上（齿轮/i/DC 图标下方） */
+.sideLayers {
+	right: auto;
+	left: 14px;
+	top: 165px;   /* 让开左上方的齿轮 / i / Discord 图标 */
+}
+
+/* 侧边栏节点：引擎默认 .smallNode 是 60×60 / 字号 30px，
+   四字母简称（Stat / Auto）会溢出圆形，这里缩小字号并略放大节点 */
+.sideLayers .smallNode {
+	width: 72px;
+	height: 72px;
+	font-size: 17px;
+	margin: 4px 10px;
+}
+
+/* 层页签里的长文本容器：引擎的列布局按 max-content 撑宽，不设宽度就不换行、会被右边缘裁掉 */
+.side-note {
+	width: min(520px, 82vw);
+	white-space: normal;
+	overflow-wrap: anywhere;
+	margin: 0 auto;
+	line-height: 1.5;
+}
+
+/* 维度按钮：引擎默认 200×200，一排放不下 4 个；压到 150×134 / 10px 字号，
+   使 A1D–A8D 排成 4 列 × 2 行（窄窗口会自动换行，可接受） */
+.buyable {
+	width: 150px;
+	height: 134px;
+	border-radius: 18%;
+	padding: 5px 6px;
+	font-size: 10px;
+	line-height: 1.3;
+}
+
+.buyable > h2 {
+	font-size: 13px !important;
+	line-height: 1.15;
+	margin: 0 0 3px 0;
+}
+
+/* 八个反物质维度按钮（a 层 11–14 / 21–24）的文字调大：10px→12px，标题 13px→15px。
+   只覆盖维度按钮，Tickspeed(31) / DB / TB / G 等仍用 .buyable 默认字号。 */
+#buyable-a-11,
+#buyable-a-12,
+#buyable-a-13,
+#buyable-a-14,
+#buyable-a-21,
+#buyable-a-22,
+#buyable-a-23,
+#buyable-a-24 {
+	font-size: 12px;
+}
+
+#buyable-a-11 h2,
+#buyable-a-12 h2,
+#buyable-a-13 h2,
+#buyable-a-14 h2,
+#buyable-a-21 h2,
+#buyable-a-22 h2,
+#buyable-a-23 h2,
+#buyable-a-24 h2 {
+	font-size: 15px !important;
+}
+
+/* 八个无限维度按钮（inf 层 21–28）的文字调大，与反物质维度按钮同款：正文 12px、标题 15px。
+   IPB(11–13) 自带 style font-size:12px，保持不动。 */
+#buyable-inf-21,
+#buyable-inf-22,
+#buyable-inf-23,
+#buyable-inf-24,
+#buyable-inf-25,
+#buyable-inf-26,
+#buyable-inf-27,
+#buyable-inf-28 {
+	font-size: 12px;
+}
+
+#buyable-inf-21 h2,
+#buyable-inf-22 h2,
+#buyable-inf-23 h2,
+#buyable-inf-24 h2,
+#buyable-inf-25 h2,
+#buyable-inf-26 h2,
+#buyable-inf-27 h2,
+#buyable-inf-28 h2 {
+	font-size: 15px !important;
+}
+
+/* Tickspeed(31) / DB(32) / TB(34) / G(33) 的按钮文本调大：
+   正文 10px→12px、标题 13px→15px，与八个维度按钮统一。
+   （两个 clickable 的字号在它们自己的规则块里一起调，见下） */
+#buyable-a-31,
+#buyable-a-32,
+#buyable-a-33,
+#buyable-a-34 {
+	font-size: 12px;
+}
+
+#buyable-a-31 h2,
+#buyable-a-32 h2,
+#buyable-a-33 h2,
+#buyable-a-34 h2 {
+	font-size: 15px !important;
+}
+
+/* 反物质层的两个 clickable：11 = 维度献祭 DS、12 = 一键买满。
+   与维度卡（150×134）同尺寸，一起排进网格；引擎默认 .upg 是 120×120 / 圆角 25% */
+#clickable-a-11,
+#clickable-a-12 {
+	width: 150px;
+	min-height: 134px;
+	border-radius: 18%;
+	font-size: 12px;
+	line-height: 1.3;
+	padding: 5px 6px;
+}
+
+#clickable-a-11 h2,
+#clickable-a-12 h2 {
+	font-size: 15px !important;
+	line-height: 1.15;
+	margin: 0 0 3px 0;
+}
+
+/* 统计页的「测试倍速」按钮（stat 层 clickable 11–18）：
+   引擎默认 120×120 太大，8 个放不下；压成 74×56 的小方块，一排 4 个 */
+#clickable-stat-11,
+#clickable-stat-12,
+#clickable-stat-13,
+#clickable-stat-14,
+#clickable-stat-15,
+#clickable-stat-16,
+#clickable-stat-17,
+#clickable-stat-18 {
+	width: 74px;
+	min-height: 58px;
+	border-radius: 14px;
+	padding: 4px 2px;
+	font-size: 12px;
+	line-height: 1.2;
+}
+
+#clickable-stat-11 h2,
+#clickable-stat-12 h2,
+#clickable-stat-13 h2,
+#clickable-stat-14 h2,
+#clickable-stat-15 h2,
+#clickable-stat-16 h2,
+#clickable-stat-17 h2,
+#clickable-stat-18 h2 {
+	font-size: 14px !important;
+	line-height: 1.1;
+	margin: 0;
+	white-space: nowrap;   /* 当前档位会多一个 ✓，别让它折行把按钮撑高 */
+}
+
+/* 窄屏（手机）：8 个倍速按钮按 62px 一排 4 个，避免 4×(74+14) 撑出面板 */
+@media (max-width: 480px) {
+	#clickable-stat-11,
+	#clickable-stat-12,
+	#clickable-stat-13,
+	#clickable-stat-14,
+	#clickable-stat-15,
+	#clickable-stat-16,
+	#clickable-stat-17,
+	#clickable-stat-18 {
+		width: 62px;
+		font-size: 11px;
+	}
+
+	#clickable-stat-11 h2,
+	#clickable-stat-12 h2,
+	#clickable-stat-13 h2,
+	#clickable-stat-14 h2,
+	#clickable-stat-15 h2,
+	#clickable-stat-16 h2,
+	#clickable-stat-17 h2,
+	#clickable-stat-18 h2 {
+		font-size: 12px !important;
+	}
+}
+
+/* 永久升级按钮（pu 层 upgrades 11/12/21/22，四个统一）：
+   引擎默认 .upg 120×120 装不下两行描述 + 价格，放宽到 210×122、字号 11px（h3 标题单独压小） */
+#upgrade-pu-11,
+#upgrade-pu-12,
+#upgrade-pu-21,
+#upgrade-pu-22 {
+	width: 210px;
+	min-height: 122px;
+	border-radius: 18px;
+	padding: 8px 10px;
+	font-size: 11px;
+	line-height: 1.4;
+}
+
+#upgrade-pu-11 h3,
+#upgrade-pu-12 h3,
+#upgrade-pu-21 h3,
+#upgrade-pu-22 h3 {
+	font-size: 14px !important;
+	line-height: 1.2;
+	margin: 0 0 4px 0;
+}
