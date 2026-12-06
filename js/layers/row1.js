@@ -1,13 +1,6 @@
-/* row1.js —— 树第 1 行：反物质 AM / 挑战 C
- *
- * 结构：
- *   displayRow 0：position 0 反物质 `a` / position 1 挑战 `ch`
- *   `a` 是主资源层（反物质 = player.points），`ch` 是挑战层（挑战挂在这里）
- *
- * 反物质层：8 个反物质维度（A1D–A8D）+ 计数频率（Tkspd）。
- *   产量：A1D 产反物质，A2D→A1D … A8D→A7D；全部 × 计数频率。
- *   价格与计数频率效果的**数值仍待 YG 给定**，未给时按钮禁用、界面显示「待定」。
- * type:"none" 的层节点不带 points/resource，节点提示必须自带 tooltip（否则会显示「0 undefined」）。
+/* row1.js —— 树第 1 行：反物质 AM `a` / 挑战 C `ch`（displayRow 0）
+ * 反物质 = player.points；A1D 产 AM、A(n)D→A(n−1)D、全乘 Tkspd；公式见 core-a.js。
+ * type:"none" 层节点必须自带 tooltip（否则显示「0 undefined」）。
  */
 
 // 维度按钮：id = 11/12/13/14（第 1 行）+ 21/22/23/24（第 2 行）
@@ -34,7 +27,7 @@ for (let i = 1; i <= 8; i++) {
 	}
 }
 
-// ---------------- 反物质 / Antimatter / AM ----------------
+// 反物质 / Antimatter / AM
 addLayer("a", {
 	name: "反物质",
 	symbol: "AM",
@@ -42,8 +35,9 @@ addLayer("a", {
 	row: 0,
 	displayRow: 0,
 	position: 0,
-	// 树连线（引擎 canvas 按 branches 画直线，纯视觉，可随时改）
-	branches: ["ch", "inf"],
+	// 树连线（引擎 canvas 按 tmp[layer].branches 画直线，纯视觉）
+	// YG：NG1 时 AM 仍直连 I；NG2 达成、Ctn 层显示后才改为 AM→Ctn→I
+	branches() { return ADI_ngMilestone2() ? ["ch", "ctn"] : ["ch", "inf"] },
 	type: "none",
 	tooltip: "反物质",
 
@@ -71,7 +65,7 @@ addLayer("a", {
 	startData() {
 		// 生产累积存 prod1…prod8；数量不单独存（= 有效购买数 + 生产累积，见 core.js 的 ADI_dimAmt）
 		// dsMult = 上一次维度献祭拿到的倍率（初值 1 = 未献祭；0 会让 A8D 停产，见 core.js 注释）
-		// dsCount = 献祭次数（只做统计）
+		// dsCount = 献祭次数（YG 2026-12-02：只在 IC2C 的自动献祭间隔 0.2×max(1,dsCount) 有用，无其它玩法用途）
 		const d = { unlocked: true, dsMult: new Decimal(1), dsCount: new Decimal(0),
 			infTimer: 0, lastBuy: 0, autoTimer: 0, peakDimBoost: new Decimal(0),   // C3B/C3C/C13B/自动购买用
 			prod0: new Decimal(1) }   // A0D 数量（PU1.1 解锁后 ≥1；没有 buyable，靠自产增长）
@@ -82,6 +76,8 @@ addLayer("a", {
 	// 维度链生产：A2D→A1D … A8D→A7D（A1D 产反物质走 getPointGen）
 	update(diff) {
 		ADI_trackMaxPoints()     // 历史最高反物质（PU1.2 与统计页用；先记，避免把保底补的钱算进历史）
+		ADI_checkLatchMilestones()   // 里程碑锁存（AM/IP 免费、DB 保留 G）的唯一写入口
+		ADI_checkAutoUnlocks()       // 挑战已完成但还没登记的自动化开关补登记
 		ADI_antiStall()          // 保底：没有 A1D 又买不起 A1D 时把反物质补到 1 个 A1D 的价
 		ADI_a0Produce(diff)      // A0D 自产：数量 += 数量^0.5 × A0D倍率（PU1.1 解锁后；不吃 Tickspeed）
 		ADI_produceDims(diff)
@@ -91,7 +87,7 @@ addLayer("a", {
 	},
 
 	buyables: Object.assign(ADI_DIM_BUYABLES, {
-		// 计数频率：买等级，效果乘在 8 个维度的产量上（价格与每级效果待 YG）
+		// 计数频率：买等级，效果乘在 8 个维度的产量上
 		31: {
 			title: "Tickspeed 计数频率",
 			// 单独一行放在所有维度上方，所以加宽（引擎会用这里的 style 覆盖按钮宽度）
@@ -119,7 +115,7 @@ addLayer("a", {
 			buy: function () { ADI_buyDB() },
 			display: function () {
 				return "等级 " + formatWhole(ADI_pcs("a", 32)) +
-					"\n当前：×" + format(ADI_dbMult()) +
+					"\n当前：×" + format(ADI_dbDimMult()) +
 					"\n花费 " + format(ADI_dbCost()) + " A8D"
 			},
 		},
@@ -224,7 +220,7 @@ addLayer("a", {
 	},
 })
 
-// ---------------- 挑战 / Challenge / C ----------------
+// 挑战 / Challenge / C
 addLayer("ch", {
 	name: "挑战",
 	symbol: "C",
@@ -247,7 +243,7 @@ addLayer("ch", {
 		"主页": {
 			content: [
 				["display-text", function () {
-					return '<div class="side-note">已完成 <b>' + ADI_normalDone() + ' / 13</b>' +
+					return '<div class="side-note">已完成 <b>' + ADI_normalDone() + ' / 18</b>（普通 13 + CC 5，每个 CC 算 1）' +
 						(player.ch.activeChallenge ? '　当前：c' + ADI_chNum(player.ch.activeChallenge) : '') +
 						'</div>'
 				}],
@@ -262,4 +258,3 @@ addLayer("ch", {
 		},
 	},
 })
-

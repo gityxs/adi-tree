@@ -512,7 +512,7 @@ for (const [name, tt] of Object.entries(milestones)) console.log(name + ": " + f
 console.log("总模拟时长: " + fmtT(t) + "；无限次数: " + infCount + "；IC 通过: " + icDone + "；IC 放弃: " + icFail);
 console.log("---- 诊断：IPB / ID / Power / 挑战 ----");
 console.log("IPB1.1 pcs=" + S.ADI_pcs("inf", 11) + " IPB1.2 pcs=" + S.ADI_pcs("inf", 12) + " IPB1.3 pcs=" + S.ADI_pcs("inf", 13));
-console.log("IPB1.3 effect log10=" + log10(S.ADI_ipb13Effect()).toFixed(2) + "（乘在 IP gain 上）");
+console.log("IPB1.3 effect log10=" + log10(S.ADI_ipbEffect(3)).toFixed(2) + "（乘在 IP gain 上）");
 console.log("IP gain 当前=" + S.ADI_infIPGain().toString());
 console.log("ID pcs=" + [1,2,3,4,5,6,7,8].map(i => S.ADI_pcs("inf", 20+i).toString()).join("/"));
 console.log("ID amt=" + [1,2,3,4,5,6,7,8].map(i => S.ADI_idAmt(i).toString()).join("/"));

@@ -1,0 +1,11 @@
+# 文本文件：提交时以 LF 存储，Windows 工作区自动转 CRLF
+* text=auto
+
+# 批处理脚本保持原样（行尾敏感，避免转 LF 后失效）
+*.bat -text
+
+# 二进制文件不转换
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary

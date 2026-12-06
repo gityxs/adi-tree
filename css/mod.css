@@ -3,16 +3,15 @@
  * 只放**排版**覆盖，不是玩法数值；改完要重跑 python tools/build_mobile.py。
  */
 
-/* 侧边栏位置：引擎默认放在右侧（right:55px），会压住树第 2 行的 Rep / IC 节点；
-   树只往右长，左侧列始终空着，所以整体挪到左上（齿轮/i/DC 图标下方） */
+/* 侧边栏位置：放在右上角版本号下方，避免压住树节点 */
 .sideLayers {
-	right: auto;
-	left: 14px;
-	top: 165px;   /* 让开左上方的齿轮 / i / Discord 图标 */
+	right: 4px;
+	left: auto;
+	top: 30px;   /* #version top:4px + 行高 */
 }
 
 /* 侧边栏节点：引擎默认 .smallNode 是 60×60 / 字号 30px，
-   四字母简称（Stat / Auto）会溢出圆形，这里缩小字号并略放大节点 */
+   英文简称（Stat / QoL）会溢出圆形，这里缩小字号并略放大节点 */
 .sideLayers .smallNode {
 	width: 72px;
 	height: 72px;
@@ -111,6 +110,25 @@
 	font-size: 15px !important;
 }
 
+/* 连续层 4 个 CD 按钮（ctn 层 11–14）：横向间隔排列、文本调大，与维度按钮同款。
+   资源名/数量移到按钮上方两行显示（见 row3.js），按钮内只留等级/倍率/价格。 */
+#buyable-ctn-11,
+#buyable-ctn-12,
+#buyable-ctn-13,
+#buyable-ctn-14 {
+	font-size: 12px;
+	line-height: 1.3;
+}
+
+#buyable-ctn-11 h2,
+#buyable-ctn-12 h2,
+#buyable-ctn-13 h2,
+#buyable-ctn-14 h2 {
+	font-size: 15px !important;
+	line-height: 1.15;
+	margin: 0 0 3px 0;
+}
+
 /* 反物质层的两个 clickable：11 = 维度献祭 DS、12 = 一键买满。
    与维度卡（150×134）同尺寸，一起排进网格；引擎默认 .upg 是 120×120 / 圆角 25% */
 #clickable-a-11,
@@ -162,8 +180,47 @@
 	white-space: nowrap;   /* 当前档位会多一个 ✓，别让它折行把按钮撑高 */
 }
 
+/* ER 主页横纵滚动条：按钮保持正常大小，超出视口可拖动 */
+.noBackground[style*="min-width: 860px"]::-webkit-scrollbar { width: 8px; height: 8px; }
+.noBackground[style*="min-width: 860px"]::-webkit-scrollbar-thumb {
+	background: #9a6bb5;
+	border-radius: 4px;
+}
+.noBackground[style*="min-width: 860px"]::-webkit-scrollbar-track { background: transparent; }
+/* ER 主页：6×6 严格矩形，不换行；靠横向滚动查看右侧列 */
+.noBackground[style*="min-width: 860px"] .upgTable { flex-flow: column nowrap; }
+.noBackground[style*="min-width: 860px"] .upgRow { flex-wrap: nowrap !important; }
+
+/* 手机端 E 主页：8 个 TD 按 4 列 × 2 行（仿 AD 的 2×4 布置） */
+@media (max-width: 480px) {
+	#buyable-e-11, #buyable-e-12, #buyable-e-13, #buyable-e-14,
+	#buyable-e-21, #buyable-e-22, #buyable-e-23, #buyable-e-24 {
+		width: 84px !important;
+		font-size: 10px !important;
+		margin: 0 2px !important;
+	}
+}
+
 /* 窄屏（手机）：8 个倍速按钮按 62px 一排 4 个，避免 4×(74+14) 撑出面板 */
 @media (max-width: 480px) {
+	/* 手机：树节点再缩一点；侧边层按钮缩小并放在右上角版本号下方 */
+	.treeNode, .treeButton {
+		height: 84px;
+		width: 84px;
+		font-size: 34px;
+	}
+	.sideLayers {
+		left: auto;
+		right: 2px;
+		top: 30px;
+	}
+	.sideLayers .smallNode {
+		width: 44px;
+		height: 44px;
+		font-size: 11px;
+		margin: 2px;
+	}
+
 	#clickable-stat-11,
 	#clickable-stat-12,
 	#clickable-stat-13,

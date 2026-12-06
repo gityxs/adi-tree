@@ -1,0 +1,57 @@
+name: Deploy game to GitHub Pages
+
+# 只发布「游戏本体」：index.html / index-mobile.html / css / js / 图片 / 启动脚本。
+# docs-ai（AI 开发文档）、test/、tools/、saves/（个人存档）不会上传到 Pages。
+# 需要先在仓库 Settings → Pages → Build and deployment → Source 选 “GitHub Actions”。
+
+on:
+  push:
+    branches: [master, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Stage only the game files
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          cp -r index.html index-mobile.html css js _site/
+          cp -f ./*.png _site/ || true
+          cp -f ./*.bat _site/ || true
+          cp -f README.md _site/ || true
+          touch _site/.nojekyll
+          echo "=== staged ==="
+          find _site -maxdepth 2 | sort
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

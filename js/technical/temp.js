@@ -96,6 +96,9 @@ function updateTemp() {
 	if (tmp === undefined)
 		setupTemp()
 
+	// Continuum / CC1 的反解缓存按 tick 失效（引擎每帧都会走这里）
+	if (typeof ADI_continuumClearCache === "function") ADI_continuumClearCache()
+
 	updateTempData(layers, tmp, funcs)
 
 	for (layer in layers){
@@ -169,6 +172,34 @@ function setupBuyables(layer) {
 			b.effect = function(x) {
 				x = (x === undefined ? player[this.layer].buyables[this.id] : x)
 				return layers[this.layer].buyables[this.id].actualEffectFunction(x)
+			}
+			// 默认口径显示（YG 定）：所有 buyable 的 tooltip 追加「有效购买数 / 价格购买数」，
+			// display 末尾追加「购买数」。统一在这里包装，层定义不必各自写。
+			// 用 b.layer/b.id（layerSupport 已绑定）读口径；避免重复包装（setupTemp 会多次调用）。
+			if (!b._adiCountWrapped) {
+				b._adiCountWrapped = true
+				const origTooltip = b.tooltip
+				const origDisplay = b.display
+				const countLines = function () {
+					return "有效购买数：" + format(ADI_effPcs(b.layer, b.id)) +
+						"\n价格购买数：" + format(ADI_costPcs(b.layer, b.id))
+				}
+				b.tooltip = function () {
+					let base = typeof origTooltip === "function" ? origTooltip.call(this) :
+						(origTooltip === undefined ? "" : String(origTooltip))
+					// 剥掉原 tooltip 里的「有效购买数：X」片段（避免与统一追加的重复），
+					// 只匹配独立整行/开头/结尾（<br> 或 \n 分隔），不动「每个有效购买数 ×X」这类描述。
+					if (base) {
+						base = base.replace(/(^|\n|<br\s*\/?>)有效购买数：[^<\n]*/g, "$1")
+							.replace(/(<br\s*\/?>|\n)\s*$/, "")
+					}
+					return (base ? base + "\n" : "") + countLines()
+				}
+				b.display = function () {
+					const base = typeof origDisplay === "function" ? origDisplay.call(this) :
+						(origDisplay === undefined ? "" : String(origDisplay))
+					return (base ? base + "\n" : "") + "购买数 " + format(ADI_pcs(b.layer, b.id))
+				}
 			}
 		}
 	}

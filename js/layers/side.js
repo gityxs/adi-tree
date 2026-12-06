@@ -1,18 +1,10 @@
-/* side.js —— 侧边栏层（不挂树上：row:"side"，不进 TREE_LAYERS）
- *
- * 侧边栏顺序由 position 决定（与 YG 给定的顺序一致）：
- *   1 统计 Stat / 2 自动化 Auto / 3 新游戏 NG / 4 永久升级 PU
- *
- * 命名三要素见 docs-ai/GLOSSARY.md 第 1 节；改显示名时层 id 不动（存档字段绑定）。
- *
- * 当前状态：页面骨架。四层都是 type:"none"（无本层资源），只有标题、占位说明和「说明」页，
- * 没有任何数值、公式、按钮——等 YG 逐层给定内容后再改成对应类型（ng/pu 会用原生 prestige/static）。
- *
- * 排版约定：长文本包 <div class="side-note">（mod.css 里给了宽度上限并允许换行），
- * 否则引擎的 flex 列布局会按 max-content 撑开、文字被右边缘裁掉。
+/* side.js —— 侧边栏层（row:"side"，不进 TREE_LAYERS）：Stat / QoL / NG / PU
+ * 命名见 docs-ai/GLOSSARY.md；改显示名时层 id 不动（存档字段绑定）。
+ * 长文本包 <div class="side-note">（否则 flex 列按 max-content 撑开裁字）。
+ * QoL 承载挑战开关、NG 为 type:"static"、PU 为买断式升级。
  */
 
-// ---------------- 统计 / statistic / Stat ----------------
+// 统计 / statistic / Stat
 addLayer("stat", {
 	name: "统计",
 	symbol: "Stat",
@@ -62,7 +54,6 @@ addLayer("stat", {
 						"反物质：" + format(player.points) + "<br>" +
 						"每秒产量：" + format(getPointGen()) + " / 秒<br>" +
 						"历史最高反物质：" + format(ADI_maxPoints()) + "　<i>（永不重置）</i><br>" +
-						"无限次数：" + format(ADI_infTimes()) + "　<i>（永不重置）</i><br>" +
 						"游玩时间：" + formatTime(player.timePlayed) + "　<i>（永不重置）</i>" +
 						"</div>"
 				}],
@@ -89,20 +80,35 @@ addLayer("stat", {
 	},
 })
 
-// ---------------- 自动化 / Automation / Auto ----------------
-// 自动化开关：普通挑战用挑战 id，IC 用独立 id（61 / 62–83），引擎按 3 列排版
+// QoL / Quality of Life / 自动化（层 id 与函数仍为 auto）
+// QoL 开关：普通挑战用挑战 id，IC 用独立 id（61 / 62–83），引擎按 3 列排版
 const ADI_AUTO_CLICKABLES = {}
-for (let n = 1; n <= 14; n++) ADI_AUTO_CLICKABLES[ADI_autoClickId(n)] = ADI_autoClickable(n)
+for (let n = 1; n <= 19; n++) ADI_AUTO_CLICKABLES[ADI_autoClickId(n)] = ADI_autoClickable(n)
 for (let n = 101; n <= 108; n++) ADI_AUTO_CLICKABLES[ADI_autoClickId(n)] = ADI_autoClickable(n)
 
+// Continuum 开关（id 200，不占挑战 id）：按当前反物质反解 A1D–A8D / Tickspeed 的有效购买数
+ADI_AUTO_CLICKABLES[200] = {
+	title: "Continuum",
+	unlocked() { return ADI_ccDone(1) },
+	canClick() { return ADI_ccDone(1) },
+	display() { return ADI_ccDone(1) ? (ADI_continuumOn() ? "已开启" : "已关闭") : "未解锁" },
+	tooltip() {
+		return "按当前反物质反解 A1D–A8D / Tickspeed 的有效购买数<br>" +
+			"开启时效果取 max(已购, continuum)；价格与购买仍按整数 pcs<br>" +
+			"完成 CC1 后解锁；开关永久保留，A0D 不受影响。"
+	},
+	onClick() { player.adiContinuumOn = !player.adiContinuumOn },
+	style() { return { "height": "70px", "font-size": "12px" } },
+}
+
 addLayer("auto", {
-	name: "自动化",
-	symbol: "Auto",
+	name: "QoL",
+	symbol: "QoL",
 	color: "#9b6fd6",
 	row: "side",
 	position: 2,
 	type: "none",
-	tooltip: "自动化",
+	tooltip: "QoL（Quality of Life）",
 
 	layerShown() { return true },
 
@@ -117,7 +123,7 @@ addLayer("auto", {
 		"主页": {
 			content: [
 				["display-text", function () {
-					return '<div class="side-note"><h2>自动化</h2></div>'
+					return '<div class="side-note"><h2>QoL（Quality of Life）</h2></div>'
 				}],
 				"blank",
 				// 排版（YG 2026-11-29）：行1 Tickspeed + A1D–A4D；行2 A5D–A8D
@@ -126,10 +132,13 @@ addLayer("auto", {
 				"blank",
 				// 自动献祭 / 自动 DB / 自动 TB / 自动 G 同一行
 				["row", [["clickable", 61], ["clickable", 41], ["clickable", 43], ["clickable", 42]]],
+				["row", [["clickable", 200]]],
 				"blank",
 				// 被动 IP + I1D–I8D 两行：行1 被动IP + I1D–I4D；行2 I5D–I8D
 				["row", [["clickable", 51], ["clickable", 62], ["clickable", 63], ["clickable", 71], ["clickable", 72]]],
 				["row", [["clickable", 73], ["clickable", 81], ["clickable", 82], ["clickable", 83]]],
+				["row", [["clickable", 203], ["clickable", 204], ["clickable", 205], ["clickable", 201]]],
+			["row", [["clickable", 202]]],
 			],
 		},
 		"说明": {
@@ -140,7 +149,7 @@ addLayer("auto", {
 	},
 })
 
-// ---------------- 新游戏 / New Game / NG ----------------
+// 新游戏 / New Game / NG
 // 每次 NG 重置 +1 NG 点；除 统计 / PU / NG 以外的所有层全清（公式与范围见 core.js 的 NG 段）
 addLayer("ng", {
 	name: "新游戏",
@@ -161,7 +170,7 @@ addLayer("ng", {
 		return { unlocked: true, points: new Decimal(0), puRequirement: 0, seenPUs: 0 }
 	},
 
-	// ---- 原生 prestige 配置 ----
+	// 原生 prestige 配置
 	// 收益固定 +1：getResetGain 钩子优先于引擎 static 公式（game.js:14-15），所以收益与 baseAmount 无关
 	getResetGain() { return ADI_NG_GAIN },
 	getNextAt() { return new Decimal(1) },
@@ -189,7 +198,7 @@ addLayer("ng", {
 		21: {
 			requirementDescription: "2 NG 点",
 			effectDescription: "解锁很多新的内容",
-			done() { return ADI_ngPoints().gte(2) },
+			done() { return ADI_ngMilestone2() },
 		},
 	},
 
@@ -221,9 +230,9 @@ addLayer("ng", {
 	},
 })
 
-// ---------------- 永久升级 / Permanent Upgrade / PU ----------------
+// 永久升级 / Permanent Upgrade / PU
 // 花反物质的一次性升级，买完永久生效（存档在 player.pu.upgrades，任何重置都不清）
-// 编号 = 行×10+列：11 = PU0.1、12 = PU0.2；公式全部在 core.js，这里只放界面
+// 编号 = 行×10+列：11 = PU0.1、12 = PU0.2、21/22 = PU1.1/1.2、31/32 = PU2.1/2.2；公式在 core-*.js
 addLayer("pu", {
 	name: "永久升级",
 	symbol: "PU",
@@ -278,12 +287,12 @@ addLayer("pu", {
 			currencyDisplayName: "IP",
 			unlocked: function () { return ADI_ngMilestone1() },
 		},
-		// PU1.2：1e320 IP；Tickspeed MultpP +0.02×已购 PU 数量。花费走 player.inf.points。
+		// PU1.2：1e320 IP；Tickspeed MultpP +0.01×已购 PU 数量。花费走 player.inf.points。
 		// 字段结构与其余三个 PU 统一（title + description），不单独用 fullDisplay。
 		22: {
 			title: "PU1.2",
 			description: function () {
-				return "Tickspeed MultpP +0.02×PU数量<br>" +
+				return "Tickspeed MultpP +0.01×PU数量<br>" +
 					"当前：+" + format(ADI_pu22Effect()) + "<br>价格 1e320 IP"
 			},
 			cost: ADI_PU22_Price,
@@ -292,6 +301,33 @@ addLayer("pu", {
 			currencyDisplayName: "IP",
 			unlocked: function () { return ADI_ngMilestone1() },
 		},
+		// PU2.1：1.79e308 Replicanti；星系有效数量 + log10(Rep)/300
+		31: {
+			title: "PU2.1 复制星系",
+			description: function () {
+				return "星系有效数量 + log10(Replicanti)/300<br>" +
+					"当前：+" + format(ADI_pu31GalaxyPcsAdd())
+			},
+			cost: ADI_PU31_Price,
+			currencyInternalName: "points",
+			currencyLayer: "rep",
+			currencyDisplayName: "Replicanti",
+			unlocked: function () { return ADI_ngMilestone2() },
+		},
+		// PU2.2：1.79e308 EP；按 AM 反推 ID1–ID3 / TD1–TD3 的额外 effPcs
+		32: {
+			title: "PU2.2 反物质映射",
+			description: function () {
+				return "按当前 AM 额外获得 I1D–I3D / T1D–T3D 效果 pcs<br>" +
+					"ID：原价格 ^20；TD：原价格 ^5000；额外 effPcs ×2%<br>" +
+					"当前 I1D +" + format(ADI_pu32IdExtraPcs(1)) + "　T1D +" + format(ADI_pu32TdExtraPcs(1))
+			},
+			cost: ADI_PU32_Price,
+			currencyInternalName: "points",
+			currencyLayer: "e",
+			currencyDisplayName: "EP",
+			unlocked: function () { return ADI_ngMilestone2() },
+		},
 	},
 
 	tabFormat: {
@@ -299,6 +335,7 @@ addLayer("pu", {
 			content: [
 				["row", [["upgrade", 11], ["upgrade", 12]]],
 				["row", [["upgrade", 21], ["upgrade", 22]]],
+				["row", [["upgrade", 31], ["upgrade", 32]]],
 			],
 		},
 		"说明": {

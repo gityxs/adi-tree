@@ -283,7 +283,8 @@ function NaNcheck(data) {
 }
 function exportSave() {
 	//if (NaNalert) return
-	let str = btoa(JSON.stringify(player));
+	// 与 save() 同口径：player 里含中文 tab 名（mainTabs: "主页"），裸 btoa 会抛 InvalidCharacterError
+	let str = btoa(unescape(encodeURIComponent(JSON.stringify(player))));
 
 	const el = document.createElement("textarea");
 	el.value = str;
@@ -297,7 +298,7 @@ function importSave(imported = undefined, forced = false) {
 	if (imported === undefined)
 		imported = prompt("Paste your save here");
 	try {
-		tempPlr = Object.assign(getStartPlayer(), JSON.parse(atob(imported)));
+		tempPlr = Object.assign(getStartPlayer(), JSON.parse(decodeURIComponent(escape(atob(imported)))));
 		if (tempPlr.versionType != getModID() && !forced && !confirm("This save appears to be for a different mod! Are you sure you want to import?")) // Wrong save (use "Forced" to force it to accept.)
 			return;
 		player = tempPlr;
@@ -340,7 +341,9 @@ var saveInterval = setInterval(function () {
 }, 5000);
 
 window.onbeforeunload = () => {
-    if (player.autosave) {
-        save();
-    }
+	// 关页面时按开关存一次。注意：自动存档的开关在 options.autosave（不是 player.autosave），
+	// 而且页面可能在 player/options 还没建好就被离开 —— 两种情况都要挡掉，否则控制台报
+	// "Cannot read properties of undefined (reading 'autosave')"。
+	if (typeof player === 'undefined' || typeof options === 'undefined') return
+	if (options.autosave) save()
 };

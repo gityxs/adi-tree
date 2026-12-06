@@ -1,10 +1,10 @@
 <#
-  tools/gates.ps1 - one-shot runner for the three verification gates + mobile rebuild (docs-ai/AGENTS.md 1)
+  tools/gates.ps1 - one-shot runner for the three verification gates + single-file sync check (docs-ai/AGENTS.md 1)
 
   Usage (from the project root, or anywhere - the script finds the root itself):
     powershell -ExecutionPolicy Bypass -File tools\gates.ps1
-    powershell -ExecutionPolicy Bypass -File tools\gates.ps1 -SkipBrowser   # syntax + sim + rebuild only
-    powershell -ExecutionPolicy Bypass -File tools\gates.ps1 -SkipBuild     # no single-file rebuild
+    powershell -ExecutionPolicy Bypass -File tools\gates.ps1 -SkipBrowser   # syntax + sim + sync check
+    powershell -ExecutionPolicy Bypass -File tools\gates.ps1 -SkipBuild     # no index-mobile.html sync check
 
   Why this exists: node / python / git are NOT on PATH on this machine. `Get-Command node` returns the
   WindowsApps stub alias, which is only a shell: running it fails with "The system cannot find the path
@@ -104,14 +104,20 @@ try { & $node 'test\sim.js' } finally { Pop-Location }
 if ($LASTEXITCODE -ne 0) { Write-Host "[FAIL] sim exit $LASTEXITCODE"; $failed += 'sim' } else { Write-Host '[OK] sim passed' }
 Write-Host ''
 
-# ---- mobile single-file rebuild ----
+# ---- gate 2.5: single-file build must match sources ----
+# This used to *rebuild* index-mobile.html, which silently made a stale committed
+# artifact look green. Now it only checks: if sources changed but index-mobile.html
+# was not regenerated/committed, the gate fails with the command to fix it.
 if (-not $SkipBuild) {
-	Write-Host '=== extra: rebuild index-mobile.html (python tools/build_mobile.py) ==='
-	& $python (Join-Path $Root 'tools\build_mobile.py')
-	if ($LASTEXITCODE -ne 0) { Write-Host "[FAIL] rebuild exit $LASTEXITCODE"; $failed += 'build' } else { Write-Host '[OK] index-mobile.html rebuilt' }
+	Write-Host '=== gate 2.5: index-mobile.html in sync (python tools/build_mobile.py --check) ==='
+	& $python (Join-Path $Root 'tools\build_mobile.py') --check
+	if ($LASTEXITCODE -ne 0) {
+		Write-Host '[FAIL] index-mobile.html is stale: run python tools/build_mobile.py, then commit the result'
+		$failed += 'mobile-sync'
+	} else { Write-Host '[OK] index-mobile.html matches sources' }
 	Write-Host ''
 } else {
-	Write-Host '=== extra: rebuild skipped (-SkipBuild) ==='
+	Write-Host '=== gate 2.5: single-file sync check skipped (-SkipBuild) ==='
 	Write-Host ''
 }
 
@@ -129,7 +135,7 @@ if (-not $SkipBrowser) {
 
 # ---- summary ----
 if ($failed.Count -eq 0) {
-	Write-Host 'SUMMARY: all gates passed (syntax / sim / rebuild / browser)'
+	Write-Host 'SUMMARY: all gates passed (syntax / sim / mobile-sync / browser)'
 	exit 0
 }
 Write-Host ('SUMMARY: failed -> ' + ($failed -join ', '))

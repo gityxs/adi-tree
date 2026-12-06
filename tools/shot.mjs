@@ -15,6 +15,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const EDGE = process.env.EDGE_PATH || 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
 const PORT = Number(process.env.SHOT_PORT || 9360);
+const WIDTH = Number(process.env.SHOT_WIDTH || 1440);
+const HEIGHT = Number(process.env.SHOT_HEIGHT || 1000);
 const BASE = 'file:///' + ROOT.replace(/\\/g, '/') + '/';
 
 const page = process.argv[2] || 'index.html';
@@ -64,7 +66,7 @@ const send = (method, params = {}) => new Promise((res) => {
 
 await send('Page.enable');
 await send('Runtime.enable');
-await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
+await send('Emulation.setDeviceMetricsOverride', { width: WIDTH, height: HEIGHT, deviceScaleFactor: 1, mobile: WIDTH <= 480 });
 await send('Page.navigate', { url: BASE + page });
 await sleep(3000);
 if (tab) {
